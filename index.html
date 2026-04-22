@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Geográfico: Accidentes Físicos</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --error: #e74c3c;
+            --light: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 { color: var(--primary); }
+        
+        .hidden { display: none; }
+
+        input[type="text"] {
+            padding: 10px;
+            width: 80%;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        button:hover { background-color: #2980b9; }
+
+        .btn-opcion {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            background-color: var(--light);
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .btn-opcion:hover { background-color: #d5dbdb; }
+
+        #mensaje {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            background: var(--light);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="inicio">
+        <h1>🌍 GeoReto</h1>
+        <p>Adivina el continente de cada accidente físico.</p>
+        <input type="text" id="nombre-jugador" placeholder="Tu nombre o Nickname">
+        <br>
+        <button onclick="empezarJuego()">Empezar Concurso</button>
+    </div>
+
+    <div id="pantalla-juego" class="hidden">
+        <div class="stats">
+            <div>Jugador: <span id="display-nombre"></span></div>
+            <div>Puntos: <span id="puntos">0</span></div>
+        </div>
+        <h2 id="pregunta-texto">¿En qué continente está...?</h2>
+        <div id="opciones">
+            </div>
+        <p id="mensaje"></p>
+    </div>
+
+    <div id="pantalla-final" class="hidden">
+        <h2>🏆 Fin del Juego</h2>
+        <p>Tu puntuación final: <span id="puntos-final">0</span></p>
+        <h3>Ranking de Líderes</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Puesto</th>
+                    <th>Nombre</th>
+                    <th>Puntos</th>
+                </tr>
+            </thead>
+            <tbody id="lista-ranking"></tbody>
+        </table>
+        <br>
+        <button onclick="location.reload()">Jugar de nuevo</button>
+    </div>
+</div>
+
+<script>
+    const preguntas = [
+        { item: "El Desierto del Sáhara", continente: "África" },
+        { item: "El Río Amazonas", continente: "América" },
+        { item: "El Monte Everest", continente: "Asia" },
+        { item: "Los Alpes", continente: "Europa" },
+        { item: "El Gran Desierto de Victoria", continente: "Oceanía" },
+        { item: "El Río Nilo", continente: "África" },
+        { item: "Las Montañas Rocosas", continente: "América" },
+        { item: "El Río Volga", continente: "Europa" },
+        { item: "El Lago Baikal", continente: "Asia" },
+        { item: "La Gran Barrera de Coral", continente: "Oceanía" },
+        { item: "El Monte Kilimanjaro", continente: "África" },
+        { item: "La Cordillera de los Andes", continente: "América" },
+        { item: "El Río Danubio", continente: "Europa" },
+        { item: "El Desierto de Gobi", continente: "Asia" },
+        { item: "El Monte Uluru", continente: "Oceanía" }
+    ];
+
+    const continentes = ["África", "América", "Asia", "Europa", "Oceanía"];
+    
+    let currentQuestion = 0;
+    let score = 0;
+    let nombreActual = "";
+
+    function empezarJuego() {
+        nombreActual = document.getElementById('nombre-jugador').value.trim();
+        if (nombreActual === "") {
+            alert("Por favor, introduce tu nombre");
+            return;
+        }
+        document.getElementById('inicio').classList.add('hidden');
+        document.getElementById('pantalla-juego').classList.remove('hidden');
+        document.getElementById('display-nombre').innerText = nombreActual;
+        mostrarPregunta();
+    }
+
+    function mostrarPregunta() {
+        const p = preguntas[currentQuestion];
+        document.getElementById('pregunta-texto').innerText = `¿En qué continente está ${p.item}?`;
+        document.getElementById('mensaje').innerText = "";
+        
+        const contenedorOpciones = document.getElementById('opciones');
+        contenedorOpciones.innerHTML = "";
+
+        continentes.forEach(c => {
+            const btn = document.createElement('button');
+            btn.innerText = c;
+            btn.className = 'btn-opcion';
+            btn.onclick = () => verificarRespuesta(c);
+            contenedorOpciones.appendChild(btn);
+        });
+    }
+
+    function verificarRespuesta(respuesta) {
+        const correcta = preguntas[currentQuestion].continente;
+        const msgElement = document.getElementById('mensaje');
+
+        if (respuesta === correcta) {
+            score += 5;
+            msgElement.style.color = "var(--success)";
+            msgElement.innerText = "¡Correcto! +5 puntos";
+            document.getElementById('puntos').innerText = score;
+            
+            // Bloquear botones un segundo antes de pasar
+            desactivarBotones(true);
+            
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < preguntas.length) {
+                    desactivarBotones(false);
+                    mostrarPregunta();
+                } else {
+                    finalizarJuego();
+                }
+            }, 1200);
+        } else {
+            score -= 2;
+            msgElement.style.color = "var(--error)";
+            msgElement.innerText = "Incorrecto. -2 puntos. ¡Inténtalo de nuevo!";
+            document.getElementById('puntos').innerText = score;
+        }
+    }
+
+    function desactivarBotones(estado) {
+        const botones = document.querySelectorAll('.btn-opcion');
+        botones.forEach(b => b.disabled = estado);
+    }
+
+    function finalizarJuego() {
+        document.getElementById('pantalla-juego').classList.add('hidden');
+        document.getElementById('pantalla-final').classList.remove('hidden');
+        document.getElementById('puntos-final').innerText = score;
+        
+        guardarRanking(nombreActual, score);
+        mostrarRanking();
+    }
+
+    function guardarRanking(nombre, puntos) {
+        let ranking = JSON.parse(localStorage.getItem('geoRanking')) || [];
+        ranking.push({ nombre, puntos });
+        ranking.sort((a, b) => b.puntos - a.puntos);
+        ranking = ranking.slice(0, 5); // Guardar solo los 5 mejores
+        localStorage.setItem('geoRanking', JSON.stringify(ranking));
+    }
+
+    function mostrarRanking() {
+        const ranking = JSON.parse(localStorage.getItem('geoRanking')) || [];
+        const tabla = document.getElementById('lista-ranking');
+        tabla.innerHTML = "";
+        
+        ranking.forEach((user, index) => {
+            const row = `<tr>
+                <td>${index + 1}</td>
+                <td>${user.nombre}</td>
+                <td>${user.puntos}</td>
+            </tr>`;
+            tabla.innerHTML += row;
+        });
+    }
+</script>
+
+</body>
+</html>
